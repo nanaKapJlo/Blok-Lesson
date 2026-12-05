@@ -262,6 +262,7 @@ dialog .field+.field{margin-top:12px}
 .links{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .links a{color:var(--ink);font-weight:500}
 .links li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.links code{word-break:break-all}
 .rail-item .n.tag,.plan .n.tag{font-size:.78rem;width:auto}
 .hw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:16px}
 .hw .panel{background:var(--surface2)}
@@ -977,6 +978,9 @@ function eb(key){ const s=STEPS.find(x=>x.key===key); return '<p class="eyebrow"
 function stepTitle(s){ return (s.num?s.num+'. ':(s.tag?s.tag+'. ':''))+s.label; }
 function stepFromHash(){ let h=''; try{ h=decodeURIComponent((location.hash||'').slice(1)); }catch(e){} return STEPS.findIndex(x=>x.id===h); }
 function secUrl(i){ return location.href.split('#')[0]+'#'+STEPS[i].id; }
+/* адрес сайта на GitHub Pages: если файл на GitHub называется не index.html, допишите его имя в конце, например '.../Blok-Lesson/blok-lesson.html' */
+const SITE_URL='https://nanakapjlo.github.io/Blok-Lesson/';
+function ghUrl(i){ return SITE_URL+'#'+STEPS[i].id; }
 async function copyText(text,btn){
   let ok=false;
   try{ await navigator.clipboard.writeText(text); ok=true; }
@@ -1593,8 +1597,8 @@ function finaleConclusion(){
     '<div class="row" style="margin-top:12px"><button class="btn" data-act="copySummary">Скопировать итоги и вывод</button></div></div>';
 }
 function finaleLinks(){
-  return '<div style="margin-top:26px"><h3 style="margin-bottom:6px">Ссылки на разделы</h3><p class="muted small" style="margin:0 0 10px">Для вставки в отчёт: каждая ссылка открывает свой раздел.</p><ul class="links">'+
-    STEPS.map(s=>'<li><a href="#'+s.id+'">'+esc(stepTitle(s))+'</a><code class="small muted">#'+s.id+'</code><button class="link" data-act="copyLink" data-id="'+s.id+'">скопировать</button></li>').join('')+
+  return '<div style="margin-top:26px"><h3 style="margin-bottom:6px">Ссылки на разделы</h3><p class="muted small" style="margin:0 0 10px">Для вставки в отчёт: каждая ссылка открывает свой раздел на GitHub.</p><ul class="links">'+
+    STEPS.map((s,i)=>'<li><a href="'+ghUrl(i)+'" target="_blank" rel="noopener">'+esc(stepTitle(s))+'</a><code class="small muted">'+ghUrl(i)+'</code><button class="link" data-act="copyGhLink" data-id="'+s.id+'">скопировать</button></li>').join('')+
     '</ul><div class="row" style="margin-top:10px"><button class="btn" data-act="copyAllLinks">Скопировать все ссылки</button></div></div>';
 }
 VIEWS.finale = function(){
@@ -2072,7 +2076,8 @@ ACT.blTimer = () => {
 
 /* ссылки и копирование */
 ACT.copyLink = b => { const i=STEPS.findIndex(x=>x.id===b.dataset.id); if(i>=0) copyText(secUrl(i),b); };
-ACT.copyAllLinks = b => copyText(STEPS.map((x,i)=>stepTitle(x)+' — '+secUrl(i)).join('\n'),b);
+ACT.copyGhLink = b => { const i=STEPS.findIndex(x=>x.id===b.dataset.id); if(i>=0) copyText(ghUrl(i),b); };
+ACT.copyAllLinks = b => copyText(STEPS.map((x,i)=>stepTitle(x)+' — '+ghUrl(i)).join('\n'),b);
 ACT.copyHw = b => copyText(HW_TEMPLATE,b);
 ACT.finGen = () => { const F=ui.fin; if(F.gen===1) return; F.gen=1; draw(); setTimeout(()=>{ F.gen=2; if(STEPS[state.step].key==='homework') draw(); }, 2400); };
 ACT.refGen = () => { const F=ui.fin; if(F.ref===1) return; F.ref=1; draw(); setTimeout(()=>{ F.ref=2; if(STEPS[state.step].key==='finale') draw(); }, 2400); };
